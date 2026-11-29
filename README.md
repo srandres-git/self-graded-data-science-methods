@@ -26,7 +26,7 @@ The structure follows the diploma's syllabus. Modules are added as the course ad
 | Module | Topic | Status |
 |---|---|---|
 | I | [Preprocessing and basic data visualization](notebooks/m01-preprocessing-visualization/) | ✅ 8 notebooks (7 in Python, 1 in R) |
-| II | Unsupervised learning methods to explore, describe and visualize data | planned |
+| II | [Unsupervised learning methods to explore, describe and visualize data](notebooks/m02-unsupervised-learning/) | 🚧 2 notebooks (PCA, in R); clustering next |
 | III | Introduction to generalized linear models (GLMs) for estimation and inference, part 1 | planned |
 | IV | Introduction to generalized linear models (GLMs) for estimation and inference, part 2 | planned |
 | V | Classical methods for prediction | planned |
@@ -127,7 +127,7 @@ With [Claude Code](https://claude.com/claude-code), the `/tutor` skill in this r
 ## Credits
 
 - **Source material:** the diploma *Métodos Estadísticos y Matemáticos para la Ciencia de Datos* (Universidad Nacional Autónoma de México, UNAM, 2026). Module I is based on the course materials at [chaffrey8/DMEMCD_2026](https://github.com/chaffrey8/DMEMCD_2026); later modules may draw on other sources, listed in [`curriculum.yaml`](curriculum.yaml). This course follows the diploma's syllabus and topics, but its explanations, exercises and code are original. Each notebook's header names the course materials it's based on.
-- **Data:** [Olist, work-at-olist-data](https://github.com/olist/work-at-olist-data), MIT License, © 2019 Olist. It isn't redistributed here; it's downloaded from that repository. NYC flights 2013 comes from the CRAN package [`nycflights13`](https://cran.r-project.org/package=nycflights13).
+- **Data:** [Olist, work-at-olist-data](https://github.com/olist/work-at-olist-data), MIT License, © 2019 Olist. It isn't redistributed here; it's downloaded from that repository. NYC flights 2013 comes from the CRAN package [`nycflights13`](https://cran.r-project.org/package=nycflights13). The breast cancer data is [Breast Cancer Wisconsin (Diagnostic)](https://doi.org/10.24432/C5DW2B), UCI Machine Learning Repository, CC BY 4.0, by W. Wolberg, O. Mangasarian, N. Street and W. Street; it's downloaded from UCI.
 
 ## License
 
@@ -136,5 +136,6 @@ With [Claude Code](https://claude.com/claude-code), the `/tutor` skill in this r
 ## Changelog
 
 - **2026-11 · v0.1:** Module I (7 notebooks), the `selfgrade` package, `update`/`reset`/`fetch-data`.
+- **2026-11 · Module II begins: PCA (m02/01, m02/02), in R.** New R packages (psych, recipes, FactoMineR) and an updated R loader: run `python -m selfgrade setup-r` again, then `python -m selfgrade update`. The breast cancer data downloads automatically the first time.
 - **2026-11 · R notebooks + m01/08:** the course can now have notebooks in R, graded like the Python ones. New notebook **m01/08 · R for Python users**. New commands `python -m selfgrade setup-r` (run it once: it installs the R packages and the "R" kernel) and `python -m selfgrade doctor`. Then run `python -m selfgrade update`.
 - **2026-11 · m01/03:** §4 now explains the matplotlib basics the plotting exercises need (Figure vs Axes, `ax.hist` bins, log axes, `ax.boxplot`), plus a new 🔮 on `np.logspace`. Exercises 4.1–4.6 are renumbered 4.2–4.7; no answers are lost. Run `python -m selfgrade update`.

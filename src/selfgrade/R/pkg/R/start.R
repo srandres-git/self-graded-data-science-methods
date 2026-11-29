@@ -36,9 +36,10 @@ start <- function(grader) {
   genv <- core$sg_load(grader)
   registerS3method("print", "selfgrade_todo", core$print.selfgrade_todo, envir = core)
   pub <- new.env()
-  for (nm in c("check", "hint", "predict", "progress", "todo", "verify_reference")) {
-    assign(nm, get(nm, envir = core), envir = pub)
-  }
+  # The engine decides what's public, so new helpers need no reinstall of this package.
+  public <- if (exists("sg_public", envir = core, inherits = FALSE)) core$sg_public() else
+    c("check", "hint", "predict", "progress", "todo", "verify_reference")
+  for (nm in public) assign(nm, get(nm, envir = core), envir = pub)
   for (nm in ls(genv)) assign(nm, get(nm, envir = genv), envir = pub)
   while ("selfgrade" %in% search()) detach("selfgrade", character.only = TRUE)
   attach_fn <- get("attach", envir = baseenv())  # keeps R CMD check quiet about attach()
