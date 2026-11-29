@@ -3,6 +3,7 @@
     python src/authoring/verify.py             # everything
     python src/authoring/verify.py m01/03      # only some
 
+R notebooks (metadata language "R") use reference.R, the R grader's registry and smoke_r.R instead.
 For each notebook:
   1. build it from its builder;
   2. cross-check ids: every check/predict/hint id in the notebook is registered in the grader, and
@@ -37,9 +38,11 @@ def ids_used(nb: dict) -> set[str]:
 
 
 def verify(d: Path) -> list[str]:
-    problems = []
     out = build_one(d)
     nb = json.loads(out.read_text(encoding="utf-8"))
+    if nb["metadata"]["selfgrade"].get("language") == "R":
+        return verify_r(d, out, nb)
+    problems = []
     grader = importlib.import_module(nb["metadata"]["selfgrade"]["grader"])
     registered = set(grader.S.exercises) | set(grader.S.predictions)
     used = ids_used(nb)
@@ -59,6 +62,35 @@ def verify(d: Path) -> list[str]:
     s = subprocess.run([sys.executable, str(HERE / "smoke.py"), str(out), str(ref)],
                        capture_output=True, text=True, encoding="utf-8",
                        env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+    print("   smoke:", (s.stdout.strip().splitlines() or ["?"])[-1])
+    if s.returncode:
+        errs = [ln for ln in s.stdout.splitlines() if "[ERROR" in ln]
+        problems.append("smoke test errors:\n" + "\n".join(errs) + "\n" + s.stderr[-3000:])
+    return problems
+
+
+def verify_r(d: Path, out: Path, nb: dict) -> list[str]:
+    import rtools
+    problems = []
+    reg = rtools.registry(nb["metadata"]["selfgrade"]["grader"])
+    registered = {e["id"] for e in reg["exercises"]} | set(reg["predictions"])
+    used = ids_used(nb)
+    if used - registered:
+        problems.append(f"ids used in the notebook but not registered: {sorted(used - registered)}")
+    if registered - used:
+        problems.append(f"ids registered but never used in the notebook: {sorted(registered - used)}")
+    listed = set(rtools.rsetup.required_packages())
+    if set(reg["packages"]) - listed:
+        problems.append(f"packages missing from src/selfgrade/R/packages.txt: {sorted(set(reg['packages']) - listed)}")
+
+    ref = d / "reference.R"
+    r = rtools.run_script(ref)
+    tail = (r.stdout.strip().splitlines() or ["(no output)"])
+    print("   reference:", " | ".join(tail[-3:]))
+    if r.returncode:
+        problems.append("reference failed:\n" + r.stdout[-3000:] + r.stderr[-3000:])
+
+    s = rtools.run_script(HERE / "smoke_r.R", str(out), str(ref))
     print("   smoke:", (s.stdout.strip().splitlines() or ["?"])[-1])
     if s.returncode:
         errs = [ln for ln in s.stdout.splitlines() if "[ERROR" in ln]

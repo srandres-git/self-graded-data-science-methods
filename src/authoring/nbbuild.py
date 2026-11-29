@@ -9,6 +9,9 @@
     nb.learner("is-key", r'''def is_key(df, cols): ...''')   # code the learner edits (kept on update)
     nb.answer("reviews-unit")             # a 💬 markdown cell the learner fills in (kept on update)
 
+R notebooks: pass language="R" and grader="<module>/<file>" (src/selfgrade/<module>/<file>.R). Code cells
+are R; stubs use `todo` (values) and `todo()` (function bodies) instead of `...` / NotImplementedError.
+
 Inside r'''...''' strings, write docstrings as \"\"\" — they become \"\"\" → triple quotes in the notebook.
 """
 from __future__ import annotations
@@ -37,14 +40,21 @@ MARKS = r"""
 """.strip()
 
 
+MARKS_R = MARKS.replace("Replace the `...` / `raise NotImplementedError`",
+                        "Replace the `todo` (or the `todo()` inside a function)")
+
+
 def _clean(s: str) -> str:
     return s.strip("\n")
 
 
 class Notebook:
     def __init__(self, nb_id: str, filename: str, title: str, subtitle: str, grader: str,
-                 can_do: list[str], builds_on: str, effort: str, sources: list[str], concept_map: list[str]):
-        self.nb_id, self.filename, self.grader = nb_id, filename, grader
+                 can_do: list[str], builds_on: str, effort: str, sources: list[str], concept_map: list[str],
+                 language: str = "python"):
+        if language not in ("python", "R"):
+            raise ValueError("language must be 'python' or 'R'")
+        self.nb_id, self.filename, self.grader, self.language = nb_id, filename, grader, language
         self.title = title
         self.cells: list[dict] = []
         self._keys: set[str] = set()
@@ -64,7 +74,7 @@ class Notebook:
 
 {table}
 
-{MARKS}
+{MARKS_R if language == "R" else MARKS}
 
 **Help:** `hint("exercise-id")` reveals one hint per call, and `progress()` shows what you've done. Every check
 runs on toy data first (small enough to verify by hand), then on the real data.
@@ -104,11 +114,15 @@ runs on toy data first (small enough to verify by hand), then on the real data.
 
     # -- output ----------------------------------------------------------------
     def _counts(self) -> str:
-        import importlib
-        S = importlib.import_module(self.grader).S
-        n = len(S.exercises)
-        star = sum(e.challenge for e in S.exercises.values())
-        return f"{n} graded exercises ({star} ★) · {len(S.predictions)} predictions"
+        if self.language == "R":
+            from rtools import registry
+            reg = registry(self.grader)
+            n, star, n_pred = len(reg["exercises"]), sum(e["challenge"] for e in reg["exercises"]), len(reg["predictions"])
+        else:
+            import importlib
+            S = importlib.import_module(self.grader).S
+            n, star, n_pred = len(S.exercises), sum(e.challenge for e in S.exercises.values()), len(S.predictions)
+        return f"{n} graded exercises ({star} ★) · {n_pred} predictions"
 
     def to_dict(self) -> dict:
         if "{COUNTS}" in "".join(self.cells[0]["source"]):
@@ -118,9 +132,10 @@ runs on toy data first (small enough to verify by hand), then on the real data.
         return {
             "cells": self.cells,
             "metadata": {
-                "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-                "language_info": {"name": "python"},
-                "selfgrade": {"nb": self.nb_id, "grader": self.grader, "build": build},
+                "kernelspec": ({"display_name": "R", "language": "R", "name": "ir"} if self.language == "R"
+                               else {"display_name": "Python 3", "language": "python", "name": "python3"}),
+                "language_info": {"name": "R" if self.language == "R" else "python"},
+                "selfgrade": {"nb": self.nb_id, "grader": self.grader, "language": self.language, "build": build},
             },
             "nbformat": 4,
             "nbformat_minor": 5,

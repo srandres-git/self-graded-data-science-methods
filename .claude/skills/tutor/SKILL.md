@@ -11,9 +11,11 @@ This repository is a self-graded course that follows the syllabus of the diploma
 The diploma's syllabus (modules are added as the course advances):
 I. Preprocessing and basic data visualization · II. Unsupervised learning to explore, describe and visualize data · III–IV. Introduction to generalized linear models (GLMs) for estimation and inference, parts 1–2 · V. Classical methods for prediction · VI. Modern methods for prediction · VII. Optimization in machine learning.
 
-**Source material** (the official course materials, in Spanish) can differ from module to module: each module in `curriculum.yaml` lists its own `sources` (repository URL and the last commit integrated). Module I's is `chaffrey8/DMEMCD_2026`, usually cloned as the sibling folder `../DMEMCD_2026`. For a new module, ask the user where its material is (a new repository, a folder, files), then record it in `curriculum.yaml`. Link to a repository's **root**, never to a branch or path inside it, because branches get deleted and folders move. Never write a local path into committed files. Never modify source repositories.
+**Source material** (the official course materials, in Spanish) can differ from module to module: each module in `curriculum.yaml` lists its own `sources` (repository URL and the last commit integrated). Module I's is `chaffrey8/DMEMCD_2026`, usually cloned as the sibling folder `../DMEMCD_2026`. For a new module, ask the user where its material is (a new repository, a folder, files), then record it in `curriculum.yaml`. Link to a repository's **root**, never to a branch or path inside it, because branches get deleted and folders move. Material that isn't in a repository (e.g. files posted on the course's Google Classroom) is recorded by name, with its file names and the date it was received instead of a commit. Never write a local path into committed files. Never modify source repositories.
 
 **Python:** use the interpreter of the environment where `selfgrade` is installed (`pip install -e .`). If unsure, ask, or check the auto-memory.
+
+**Languages:** Module I's notebooks 01–07 are in Python. From m01/08 on, the course follows the diploma into **R** (the graded projects are in R). Teach each concept once; R notebooks reuse Module I's ideas as tools and only spell out where R behaves differently. R notebooks follow the "R notebooks" section of format.md, and need R plus `python -m selfgrade setup-r`. If a new notebook needs an R package, add it to `src/selfgrade/R/packages.txt` and tell the learner to rerun `setup-r`.
 
 Arguments: `$ARGUMENTS`. The first word picks the mode. With no arguments, ask which mode is wanted.
 
@@ -36,7 +38,7 @@ Arguments: `$ARGUMENTS`. The first word picks the mode. With no arguments, ask w
    - **new notebook**, when it's a new topic or an existing notebook would exceed about 16 exercises
    - **new module folder**, when the material starts the next syllabus module
 4. **Show the plan to the user and wait for approval.** Use a table: concept → decision → notebook/section → new exercise ids. Say what you'd leave out and why.
-5. **Create the branch** (see Change workflow), then **write** following format.md. Never rename an existing learner key. Check whether the environment needs new libraries; if it does, add them to `pyproject.toml` and note it in the README changelog.
+5. **Create the branch** (see Change workflow), then **write** following format.md. Never rename an existing learner key. Check whether the environment needs new libraries; if it does, add them to `pyproject.toml` (Python) or `src/selfgrade/R/packages.txt` (R), and note it in the README changelog.
 6. **Verify:** `python src/authoring/verify.py <ids>` must end with **ALL OK**. Compute every real-data claim before writing it.
 7. **Update** `curriculum.yaml` (sections, concepts, the module's sources and `integrated_through`), the module README's notebook table, and the README changelog. Then tell the user to run `python -m selfgrade update`.
 
@@ -46,7 +48,7 @@ Same as steps 4–7 of `integrate`, for one notebook: propose, get approval, the
 
 ## Mode `review <mXX/NN>`: feedback on the learner's work
 
-1. Read the learner's copy `workspace/<module-dir>/<NN>_*.ipynb` (with outputs) and `workspace/.progress/mXX-NN.json` (attempts, failures, hints, wrong predictions). If outputs are missing, run `python src/authoring/smoke.py <their notebook>` (no reference argument) to see the results.
+1. Read the learner's copy `workspace/<module-dir>/<NN>_*.ipynb` (with outputs) and `workspace/.progress/mXX-NN.json` (attempts, failures, hints, wrong predictions). If outputs are missing, run `python src/authoring/smoke.py <their notebook>` (no reference argument) to see the results. For an R notebook, run `Rscript src/authoring/smoke_r.R <their notebook>` instead.
 2. Give feedback the way a good teacher would:
    - **💬 answers first.** For each one, say what's right, then what's missing or imprecise, and why it matters.
    - **Code** that's correct but non-idiomatic, fragile, or right for the wrong reason. Quote the specific lines.

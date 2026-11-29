@@ -13,6 +13,8 @@ From raw CSV files to tables, summaries and charts you can defend. Work through 
 | 05 | [Honest charts](05_honest-charts.ipynb) | Use matplotlib's Figure and Axes, choose encodings people read accurately, chart composition (stacked bars, mosaic), choose color palettes, label charts and export them | ≈ 2 h |
 | 06 | [Missing data](06_missing-data.ipynb) | Read pandas' missing-value semantics, profile gaps, reason about MCAR/MAR/MNAR, know the cost of complete-case analysis and of imputation, and use weighting | ≈ 2 h |
 | 07 | [Cleaning, transforming, features](07_cleaning-transforming-features.ipynb) | Run validity audits, winsorize, scale and log-transform, bin and encode variables, avoid leakage, and build a logged, reproducible pipeline | ≈ 2 h |
+| 08 | [R for Python users](08_r-for-python-users.ipynb) **(R)** | Translate the module's toolkit into R: vectors, `NA` and factors, dplyr pipelines and checked joins, and ggplot2 charts, on NYC flights 2013 | ≈ 1.5–2 h |
 
-**Data:** the Olist Brazilian E-Commerce dataset, downloaded automatically.
+**Data:** the Olist Brazilian E-Commerce dataset, downloaded automatically. Notebook 08 uses NYC flights 2013 (the R package `nycflights13`).
+**Notebook 08 is in R:** run `python -m selfgrade setup-r` once first (see the main README).
 **Based on:** Module I of the diploma *Métodos Estadísticos y Matemáticos para la Ciencia de Datos* (UNAM, 2026). Each notebook's header lists the course materials it draws on.
