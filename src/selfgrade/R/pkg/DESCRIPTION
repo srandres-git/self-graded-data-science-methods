@@ -1,0 +1,8 @@
+Package: selfgrade
+Title: Loader for the Self-Graded Data Science Methods R Notebooks
+Version: 0.1.0
+Description: Finds the course repository and loads its R grading engine and a notebook's grading file.
+    The engine itself lives in the repository (src/selfgrade/R/core.R), so course updates need no reinstall.
+License: CC BY-NC-SA 4.0
+Encoding: UTF-8
+Imports: jsonlite

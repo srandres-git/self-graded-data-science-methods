@@ -17,7 +17,7 @@ A free, self-paced course in statistical and mathematical methods for data scien
 
 `hint("exercise-id")` reveals hints one at a time, and `progress()` shows what you've done.
 
-**You'll need:** basic-to-intermediate Python, and some calculus and linear algebra. Probability and statistics are explained as they come up.
+**You'll need:** basic-to-intermediate Python, and some calculus and linear algebra. Probability and statistics are explained as they come up. From the end of Module I on, the diploma works in **R**: notebook m01/08 teaches it to Python users, and later modules' notebooks are in R.
 
 ## Modules
 
@@ -25,7 +25,7 @@ The structure follows the diploma's syllabus. Modules are added as the course ad
 
 | Module | Topic | Status |
 |---|---|---|
-| I | [Preprocessing and basic data visualization](notebooks/m01-preprocessing-visualization/) | ✅ 7 notebooks |
+| I | [Preprocessing and basic data visualization](notebooks/m01-preprocessing-visualization/) | ✅ 8 notebooks (7 in Python, 1 in R) |
 | II | Unsupervised learning methods to explore, describe and visualize data | planned |
 | III | Introduction to generalized linear models (GLMs) for estimation and inference, part 1 | planned |
 | IV | Introduction to generalized linear models (GLMs) for estimation and inference, part 2 | planned |
@@ -49,6 +49,21 @@ python -m selfgrade update                # creates your own copies of the noteb
 Then open `workspace/m01-preprocessing-visualization/01_tables-you-can-trust.ipynb` in VS Code or Jupyter, select the environment you just created as the kernel, and run it from the top.
 
 > **Always work in `workspace/`.** The files in `notebooks/` are the blank originals: they get replaced when the course is updated. `workspace/` is yours. Git ignores it, so your answers are never committed and never overwritten by `git pull`.
+
+### R notebooks
+
+Some notebooks are written in R: their header says so, and they run on the kernel called **R**. They're graded exactly like the Python ones, with `check()`, `hint()`, `predict()`, `progress()`, the same progress log and the same `update`. To run them:
+
+1. Install R (any recent version) from [CRAN](https://cran.r-project.org). You don't need RStudio or VS Code's R extension for the notebooks.
+2. In a terminal, with your Python environment active:
+
+   ```bash
+   python -m selfgrade setup-r     # installs the R packages, and registers the "R" kernel for VS Code/Jupyter
+   ```
+
+3. Open the R notebook from `workspace/`, and pick the **R** kernel if VS Code doesn't select it.
+
+`python -m selfgrade doctor` says what's missing if an R notebook doesn't run. When a new notebook needs new R packages, `update` tells you to run `setup-r` again. In R notebooks you replace `todo` (for values) or `todo()` (inside a function body), instead of `...` / `raise NotImplementedError`.
 
 ### Getting new material
 
@@ -81,7 +96,8 @@ The notebooks use the [Olist Brazilian E-Commerce dataset](https://github.com/ol
 
 ```text
 notebooks/      📘 the course: blank notebooks, organized by module (generated; don't edit)
-src/selfgrade/  the package the notebooks import: grading, hints, data download, `update`
+src/selfgrade/  the package the notebooks import: grading, hints, data download, `update`, `setup-r`
+                (src/selfgrade/R/ holds the R grading engine and the small R package that loads it)
 src/authoring/  🔧 the code that generates the notebooks, plus reference solutions and tests
 curriculum.yaml map of modules → notebooks → sections → concepts → source material
 .claude/skills/ the Claude Code skill used to write, review and extend the course
@@ -99,6 +115,8 @@ python src/authoring/build.py            # regenerate the blank notebooks
 python src/authoring/verify.py           # build, then test every notebook: must end with "ALL OK"
 ```
 
+Verifying R notebooks needs R and `python -m selfgrade setup-r`. Verify runs their reference solutions and smoke tests through `Rscript`.
+
 `verify.py` runs the reference solutions against every check, smoke-runs each blank notebook from top to bottom, and cross-checks exercise ids. The style and format rules are in [`.claude/skills/tutor/style.md`](.claude/skills/tutor/style.md) and [`format.md`](.claude/skills/tutor/format.md).
 
 With [Claude Code](https://claude.com/claude-code), the `/tutor` skill in this repository can:
@@ -109,7 +127,7 @@ With [Claude Code](https://claude.com/claude-code), the `/tutor` skill in this r
 ## Credits
 
 - **Source material:** the diploma *Métodos Estadísticos y Matemáticos para la Ciencia de Datos* (Universidad Nacional Autónoma de México, UNAM, 2026). Module I is based on the course materials at [chaffrey8/DMEMCD_2026](https://github.com/chaffrey8/DMEMCD_2026); later modules may draw on other sources, listed in [`curriculum.yaml`](curriculum.yaml). This course follows the diploma's syllabus and topics, but its explanations, exercises and code are original. Each notebook's header names the course materials it's based on.
-- **Data:** [Olist, work-at-olist-data](https://github.com/olist/work-at-olist-data), MIT License, © 2019 Olist. It isn't redistributed here; it's downloaded from that repository.
+- **Data:** [Olist, work-at-olist-data](https://github.com/olist/work-at-olist-data), MIT License, © 2019 Olist. It isn't redistributed here; it's downloaded from that repository. NYC flights 2013 comes from the CRAN package [`nycflights13`](https://cran.r-project.org/package=nycflights13).
 
 ## License
 
@@ -118,4 +136,5 @@ With [Claude Code](https://claude.com/claude-code), the `/tutor` skill in this r
 ## Changelog
 
 - **2026-11 · v0.1:** Module I (7 notebooks), the `selfgrade` package, `update`/`reset`/`fetch-data`.
+- **2026-11 · R notebooks + m01/08:** the course can now have notebooks in R, graded like the Python ones. New notebook **m01/08 · R for Python users**. New commands `python -m selfgrade setup-r` (run it once: it installs the R packages and the "R" kernel) and `python -m selfgrade doctor`. Then run `python -m selfgrade update`.
 - **2026-11 · m01/03:** §4 now explains the matplotlib basics the plotting exercises need (Figure vs Axes, `ax.hist` bins, log axes, `ax.boxplot`), plus a new 🔮 on `np.logspace`. Exercises 4.1–4.6 are renumbered 4.2–4.7; no answers are lost. Run `python -m selfgrade update`.

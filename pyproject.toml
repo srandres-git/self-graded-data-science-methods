@@ -24,3 +24,6 @@ jupyter = ["notebook>=7"]
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["selfgrade*"]
+
+[tool.setuptools.package-data]
+selfgrade = ["R/*.R", "R/*.txt", "R/pkg/**/*", "m*/*.R"]

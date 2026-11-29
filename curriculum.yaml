@@ -13,7 +13,7 @@ modules:
     dir: notebooks/m01-preprocessing-visualization
     sources:
       - repo: https://github.com/chaffrey8/DMEMCD_2026
-        integrated_through: 2567095   # last commit of that repo whose material is covered
+        integrated_through: 312db85   # last commit of that repo whose material is covered
     notebooks:
       - id: m01/01
         file: 01_tables-you-can-trust.ipynb
@@ -191,3 +191,25 @@ modules:
           - title: "Mini-project: a cleaning pipeline"
             concepts: [flags and indicators, Tukey fences on log scale, decision log]
             exercises: [clean-orders, pipeline-decisions 💬, outlier-policy ★ (open)]
+
+      - id: m01/08
+        file: 08_r-for-python-users.ipynb
+        title: R for Python users
+        language: R
+        sources: [R/estructuras_tipos.R, R/ciclos_condicionales_r.R, R/leer_base.R, R/practica_destructiva_1.R,
+                  R/visualizacion_datos.R, Laboratorio_R_NYCFlights (scripts 00–06)]
+        not_covered: [R/aguja_buffon.R (Monte Carlo loop), adult dataset drills, lab block 4 (cleaning, taught in m01/06–07),
+                      matrices/arrays/apply (introduced in Module II where PCA needs them), purrr, CSV round trip]
+        sections:
+          - title: R in 20 minutes
+            concepts: [vectors and <-, 1-based and negative indexing, recycling, NA and na.rm, empty mean is NaN, factors (codes vs levels), lists, functions, stopifnot, if vs ifelse, copy-on-modify]
+            exercises: [recycle-result 🔮, index-from-one 🔮, factor-codes 🔮, if-length-two 🔮, late-share]
+          - title: dplyr is pandas you already know
+            concepts: [pipe, bare column names, filter/select/mutate/arrange/group_by/summarise/count, n() vs sum(!is.na()), case_when order and NA, factor levels as ordered categories, left_join relationship= (validate=), composite keys, anti_join, .data[[col]]]
+            exercises: [carrier-summary, delay-band, weather-join, unknown-dest ★, summary-by ★]
+          - title: ggplot2, the grammar behind your charts
+            concepts: [aes mapping vs setting, geom_col vs geom_bar, horizontal bars with reorder(), ylim() filters vs coord_cartesian() zooms, long data and pivot_longer, facets, labs]
+            exercises: [mapping-vs-setting 🐞, zoom-boxplot 🔮, late-share-bars, delay-facets ★]
+          - title: "Mini-project: delays by month and airport"
+            concepts: [two-key summary, tail vs median, heatmap with a sequential scale and full grid]
+            exercises: [month-origin, month-heatmap ★, month-origin-read 💬]

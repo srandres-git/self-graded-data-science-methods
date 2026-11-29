@@ -1,0 +1,8 @@
+# R packages the R notebooks need. `python -m selfgrade setup-r` installs the missing ones,
+# and `python -m selfgrade doctor` lists them. One package per line; text after # is a comment.
+IRkernel      # runs R inside Jupyter and VS Code notebooks
+jsonlite      # progress logs (shared format with the Python notebooks)
+dplyr
+tidyr
+ggplot2
+nycflights13  # m01/08: NYC flights 2013

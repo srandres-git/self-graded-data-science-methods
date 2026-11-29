@@ -40,3 +40,23 @@ python src/authoring/verify.py mXX/NN     # must end with ALL OK
 ```
 
 It builds the notebook, cross-checks that every id is used and registered, runs `reference.py`, and smoke-runs the blank notebook. Before writing any claim about the real data into a markdown cell, compute it.
+
+## R notebooks
+
+Canonical example: m01/08 (`src/authoring/m01/08_r_intro/`, `src/selfgrade/m01/r_intro.R`). The R machinery mirrors the Python one: same learner API, same keys, same progress log, same `update`.
+
+| File | Purpose |
+|---|---|
+| `src/authoring/<mXX>/<NN_name>/build.py` | Builder, still Python: `Notebook(..., language="R", grader="<mXX>/<file>")`. Code cells contain R. |
+| `src/authoring/<mXX>/<NN_name>/reference.R` | Reference solutions. Starts with `selfgrade::start("<mXX>/<file>")` and ends with `verify_reference(list("id" = check("id", ...), ...))`. |
+| `src/selfgrade/<mXX>/<file>.R` | Grading file: `session("mXX/NN", title, packages = c(...))`, toy data (public names), `.ref_*` references and a cached `.real()` (names starting with `.` stay private), then `prediction(...)` and `exercise(id, title, fn, hints, challenge)`. |
+| `src/selfgrade/R/core.R` | The R grading engine: `check`, `hint`, `predict`, `progress`, `todo`, and the check helpers. |
+| `src/selfgrade/R/packages.txt` | Every R package an R notebook needs. A session's `packages` must be listed here (verify checks it). `setup-r` installs from this list. |
+| `src/selfgrade/R/pkg/` | The tiny R package `selfgrade`, whose `start()` finds the repo and loads `core.R` plus the grading file. Bump its version in `DESCRIPTION` when you change it: `doctor` and `update` then ask the learner to rerun `setup-r`. |
+
+- **First code cell:** `library()` calls, then `selfgrade::start("<mXX>/<file>")`.
+- **Stubs:** a value exercise is `x <- todo`, then `check("id", x)`. A function exercise has `todo()` as its body, followed by `check("id", fn)` in the same cell. A prediction is `predict("id", todo)`. `predict()` passes anything that isn't a prediction id on to `stats::predict()`.
+- **Checks** are functions that `expect(cond, message)` and return a takeaway string. The helpers are `expect`, `expect_close`, `expect_df`, `expect_cols`, `raises`, `plot_geoms(p)` and `plot_built(p, i)`.
+- **Plots:** the learner returns the ggplot object. Inspect it through `plot_geoms`, `plot_built` (the data computed after stats and positions), `p$coordinates`, `p$mapping`, the layers' `aes_params`, and `ggplot_build(p)$layout`. In ggplot2 ≥ 4, `p$labels` only holds labels the learner set explicitly with `labs()`.
+- **Verify** runs `reference.R` and `src/authoring/smoke_r.R` through `Rscript`, and reads the registered ids from the grading file. It needs R and `python -m selfgrade setup-r`.
+- Each R notebook can end with an ungraded "In Python" note when there's a useful counterpart, so the learner keeps the two connected.
