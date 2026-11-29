@@ -27,6 +27,7 @@ from selfgrade.workspace import stub_hash  # noqa: E402
 
 MODULE_DIRS = {
     "m01": "m01-preprocessing-visualization",
+    "m02": "m02-unsupervised-learning",
 }
 
 MARKS = r"""
@@ -59,7 +60,7 @@ class Notebook:
         self.cells: list[dict] = []
         self._keys: set[str] = set()
         module, number = nb_id.split("/")
-        mod_label = {"m01": "Module I"}.get(module, module)
+        mod_label = {"m01": "Module I", "m02": "Module II"}.get(module, module)
         rows = [
             ("You'll be able to", " · ".join(can_do)),
             ("Builds on", builds_on),

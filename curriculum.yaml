@@ -205,7 +205,7 @@ modules:
             concepts: [vectors and <-, 1-based and negative indexing, recycling, NA and na.rm, empty mean is NaN, factors (codes vs levels), lists, functions, stopifnot, if vs ifelse, copy-on-modify]
             exercises: [recycle-result 🔮, index-from-one 🔮, factor-codes 🔮, if-length-two 🔮, late-share]
           - title: dplyr is pandas you already know
-            concepts: [pipe, bare column names, filter/select/mutate/arrange/group_by/summarise/count, n() vs sum(!is.na()), case_when order and NA, factor levels as ordered categories, left_join relationship= (validate=), composite keys, anti_join, .data[[col]]]
+            concepts: [pipe, bare column names, filter/select/mutate/arrange/group_by/summarise/count, n() vs sum(!is.na()), case_when order and NA, factor levels as ordered categories, left_join relationship= (validate=), composite keys, anti_join, ".data[[col]]"]
             exercises: [carrier-summary, delay-band, weather-join, unknown-dest ★, summary-by ★]
           - title: ggplot2, the grammar behind your charts
             concepts: [aes mapping vs setting, geom_col vs geom_bar, horizontal bars with reorder(), ylim() filters vs coord_cartesian() zooms, long data and pivot_longer, facets, labs]
@@ -213,3 +213,63 @@ modules:
           - title: "Mini-project: delays by month and airport"
             concepts: [two-key summary, tail vs median, heatmap with a sequential scale and full grid]
             exercises: [month-origin, month-heatmap ★, month-origin-read 💬]
+
+  - id: m02
+    title: II. Unsupervised learning to explore, describe and visualize data
+    dir: notebooks/m02-unsupervised-learning
+    language: R
+    sources:
+      # Not a repository: posted on the module's Google Classroom. Record files and the date received.
+      - name: Module II course materials (Google Classroom)
+        files: [MetodosEstadísticosMatemáticosCienciaDatos.pdf (syllabus slides), ComponentesPrincipales.pdf,
+                IntroduccionTidymodels.pdf, WDBC2026_1_1.R, BreastCancerDiagnosisWisconsin.csv]
+        received: 2026-11-28
+        integrated: [ComponentesPrincipales.pdf, IntroduccionTidymodels.pdf (recipes only), WDBC2026_1_1.R,
+                     MetodosEstadísticosMatemáticosCienciaDatos.pdf (PCA part)]
+        pending: [clustering (k-means, DBSCAN, Gaussian mixtures, hierarchical), t-SNE, UMAP: slides only so far]
+    data: Breast Cancer Wisconsin (Diagnostic), UCI ML Repository, CC BY 4.0 (doi 10.24432/C5DW2B); load_wdbc() in R
+    notebooks:
+      - id: m02/01
+        file: 01_principal-components-from-scratch.ipynb
+        title: Principal components from scratch
+        language: R
+        sources: [ComponentesPrincipales.pdf (derivation, properties, covariance vs correlation, scores, distances), WDBC2026_1_1.R (det, KMO, Bartlett)]
+        sections:
+          - title: The data and R's matrix tools
+            concepts: [unsupervised learning, WDBC features, R linear algebra (%*%, t, crossprod, solve, eigen, sweep, scale)]
+            exercises: []
+          - title: Is there structure to compress?
+            concepts: [correlation matrix, det(R) as product of eigenvalues, Bartlett's sphericity test, partial correlations, KMO]
+            exercises: [det-identity 🔮, det-r, bartlett ★, kmo ★]
+          - title: Variance maximization
+            concepts: [Lagrange multipliers, Sigma a = lambda a, variance = eigenvalue, orthogonal A, trace = sum of eigenvalues, sign indeterminacy, power iteration]
+            exercises: [max-variance 🔮, pca-eigen, trace-check, power-iteration ★]
+          - title: Covariance or correlation?
+            concepts: [unit dependence (feet vs inches), domination by large variances, correlation PCA = standardized data]
+            exercises: [inches-dominate 🔮, scale-or-not 💬]
+          - title: Scores and loadings
+            concepts: [scores Z = Xs A, loadings as correlations sqrt(lambda) a, distance preservation, projection shrinks distances, rank-q reconstruction (Eckart–Young), scoring new data with stored center/scale]
+            exercises: [debug-scores 🐞, scores, loading-corr, distance-kept 🔮, reconstruction ★]
+          - title: "Mini-project: compressing WDBC"
+            concepts: [eigenvalue table, cumulative share, near-zero eigenvalue as near-exact dependence]
+            exercises: [wdbc-eigen, what-compressed 💬]
+
+      - id: m02/02
+        file: 02_pca-in-practice.ipynb
+        title: PCA in practice
+        language: R
+        sources: [ComponentesPrincipales.pdf (how many components), IntroduccionTidymodels.pdf (recipes), WDBC2026_1_1.R (recipes, FactoMineR, biplot, scores by diagnosis)]
+        not_covered: [3-D plots (rgl, plotly), ggord, factoextra plots, polychoric correlations (note only), learnr/gradethis]
+        sections:
+          - title: How many components?
+            concepts: [share-of-variance target, Kaiser's rule, scree plot and elbow, purpose-driven choice]
+            exercises: [kaiser-count, scree-plot, pc-count-30 🔮]
+          - title: Three tools, one PCA
+            concepts: [prcomp (sdev, rotation, x; no scaling by default), recipes (roles, steps, prep/bake, tidy), FactoMineR (n vs n-1, var coord = correlations), sign flips]
+            exercises: [prcomp-unscaled 🐞, sign-flip 🔮, recipe-pca, prep-bake 💬]
+          - title: Reading the components
+            concepts: [general factor vs contrast, biplot reading rules, coord_equal]
+            exercises: [biplot ★, pc1-meaning 💬]
+          - title: "Mini-project: what PCA sees in the diagnoses"
+            concepts: [orienting components, unsupervised separation, Mahalanobis distance via components, chi-squared cutoff and heavy tails, 30 vs 10 features, bootstrap uncertainty of eigenvalues]
+            exercises: [separation, unusual-patients ★, all-30 ★, bootstrap-pc1 ★, wdbc-report 💬]

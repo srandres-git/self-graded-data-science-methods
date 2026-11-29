@@ -24,7 +24,14 @@
 sg_init <- function(root) {
   .sg$root <- normalizePath(root, winslash = "/", mustWork = TRUE)
   .sg$S <- NULL
+  sys.source(file.path(.sg$root, "src", "selfgrade", "R", "data.R"), envir = parent.env(environment()),
+             keep.source = FALSE)
   invisible(TRUE)
+}
+
+# Names the loader (selfgrade::start) puts on the learner's search path, besides the grader's own.
+sg_public <- function() {
+  c("check", "hint", "predict", "progress", "todo", "verify_reference", "load_wdbc")
 }
 
 sg_workspace <- function() {

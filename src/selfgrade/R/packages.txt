@@ -6,3 +6,6 @@ dplyr
 tidyr
 ggplot2
 nycflights13  # m01/08: NYC flights 2013
+psych         # m02/01: checking KMO and Bartlett's test by hand
+recipes       # m02/02: tidymodels preprocessing (step_normalize, step_pca)
+FactoMineR    # m02/02: PCA as French statisticians do it
