@@ -463,6 +463,61 @@ A **quantile–quantile** (Q–Q) plot compares the sample's quantiles with thos
 - If the data are normal with mean $\mu$ and std $\sigma$, then $x_{(i)}\approx\mu+\sigma\,\Phi^{-1}(p_i)$: the points fall on a **straight line** with slope $\sigma$ and intercept $\mu$.
 - Departures have a shape. If the right end bends upward, the right tail is heavier than a normal's. An S-shape means both tails are heavier (or lighter).
 
+*Why $(i-0.5)/n$?* The ECDF jumps by $1/n$ at each observation. So split the probability axis $[0,1]$ into $n$ slices of width $1/n$, one per sorted value. The $i$-th value owns the slice $[(i-1)/n,\ i/n]$, which is its jump in the ECDF, and $p_i$ is the middle of that slice. The figure below shows this for $n=5$.
+- The obvious choice, $i/n$, is the top of each jump. It would give the largest value $p_n=1$, and $\Phi^{-1}(1)=+\infty$ can't be plotted (red, right panel).
+- The middle keeps every $p_i$ strictly between 0 and 1, and it treats both ends alike: $p_i+p_{n+1-i}=1$, so the theoretical quantiles are symmetric around 0.
+- Other conventions, such as $i/(n+1)$, only move the extreme points, and the difference shrinks as $n$ grows.
+""")
+nb.code(r"""
+toy = np.array([2, 4, 5, 7, 11])                   # a toy sample, already sorted: x(1), ..., x(5)
+n_toy = len(toy)
+rank = np.arange(1, n_toy + 1)
+p_mid = (rank - 0.5) / n_toy                       # 0.1, 0.3, 0.5, 0.7, 0.9
+z_mid = stats.norm.ppf(p_mid)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+for k in range(n_toy):                             # shade alternate 1/n slices on both panels
+    for ax in (ax1, ax2):
+        ax.axhspan(k / n_toy, (k + 1) / n_toy, color="C0", alpha=0.07 if k % 2 == 0 else 0.0, lw=0)
+
+# Left: the ECDF. The i-th value owns the jump from (i-1)/n to i/n; p_i is its middle.
+ax1.step(np.r_[0, toy, 13], np.r_[0, rank / n_toy, 1], where="post", color="grey", lw=1)
+ax1.vlines(toy, (rank - 1) / n_toy, rank / n_toy, color="C0", lw=3,
+           label="the jump at $x_{(i)}$: from $(i-1)/n$ to $i/n$")
+ax1.plot(toy, p_mid, "o", color="C1", ms=7, zorder=3, label="$p_i=(i-0.5)/n$, the middle of the jump")
+ax1.plot(toy[-1], 1, "o", mfc="white", mec="C3", ms=7, zorder=3, label="$i/n$ would put the top value at $p=1$")
+for xi, pi, k in zip(toy, p_mid, rank):
+    ax1.annotate(f"$x_{{({k})}}$: $p_{k}$={pi:.1f}", (xi, pi), xytext=(6, 0), textcoords="offset points",
+                 va="center", fontsize=9)
+ax1.set(xlim=(0, 13), ylim=(0, 1.08), yticks=np.arange(n_toy + 1) / n_toy,
+        yticklabels=["0"] + [f"{k}/{n_toy}" for k in range(1, n_toy + 1)],
+        xlabel="sorted value $x_{(i)}$", ylabel="cumulative probability $p$",
+        title="Each value owns one $1/n$ jump of the ECDF")
+ax1.legend(loc="upper left", fontsize=8, frameon=False)
+
+# Right: Φ maps z to p; read it backwards to get Φ⁻¹(p_i).
+zz = np.linspace(-3, 3, 300)
+ax2.plot(zz, stats.norm.cdf(zz), color="grey", lw=1)
+ax2.hlines(p_mid, -3, z_mid, color="C1", lw=0.8, ls="--")
+ax2.vlines(z_mid, 0, p_mid, color="C1", lw=0.8, ls="--")
+ax2.plot(z_mid, p_mid, "o", color="C1", ms=7, zorder=3)
+ax2.plot(z_mid, np.zeros(n_toy), "|", color="C1", ms=12, mew=2, clip_on=False)
+for zi in z_mid:
+    ax2.annotate(f"{zi:.2f}", (zi, 0), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=8)
+ax2.axhline(1, color="C3", lw=0.8, ls=":")
+ax2.annotate("Φ only reaches $p=1$ at $z=+\\infty$", (3, 1), xytext=(-4, 4), textcoords="offset points",
+             ha="right", va="bottom", fontsize=8, color="C3")
+ax2.set(xlim=(-3, 3), xlabel="standard normal quantile $z=\\Phi^{-1}(p)$",
+        title="Read the normal CDF Φ backwards: $p_i \\to \\Phi^{-1}(p_i)$")
+plt.tight_layout(); plt.show()
+""")
+nb.md(r"""
+*Why $x_{(i)}\approx\mu+\sigma\,\Phi^{-1}(p_i)$?* There are two steps.
+1. A normal is a shifted, stretched standard normal: $X=\mu+\sigma Z$. Its cumulative distribution function is $F(x)=P(X\le x)=\Phi\big((x-\mu)/\sigma\big)$, where $\Phi$ is that of $N(0,1)$. Solving $F(x)=p$ gives its quantile function: $F^{-1}(p)=\mu+\sigma\,\Phi^{-1}(p)$.
+2. About a fraction $p_i$ of the sample lies at or below $x_{(i)}$, so $x_{(i)}$ is the sample's $p_i$-quantile. As $n$ grows, $\hat F$ approaches $F$, so $x_{(i)}$ approaches $F^{-1}(p_i)$.
+
+It's "≈" and not "=" because $x_{(i)}$ is random. The extreme points are the noisiest, which is why the ends wiggle even for truly normal data. A bonus: you never need $\mu$ or $\sigma$ in advance. They only shift and tilt the line, so "is it straight?" tests for a normal with *any* mean and spread.
+
 It's a *diagnostic*: with 100,000 points, every real variable "fails" a strict normality test, so ask whether the departure matters for what you'll do next.
 
 ★ **4.7** Write `qq_points(x)`. It returns `(theoretical, sample)` arrays: $\Phi^{-1}(p_i)$ with $p_i=(i-0.5)/n$, and the sorted non-missing values. (`scipy.stats.norm.ppf` is $\Phi^{-1}$.)
