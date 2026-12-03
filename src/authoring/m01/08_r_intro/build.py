@@ -113,15 +113,72 @@ f <- factor(c("10", "5", "20")); levels(f); as.numeric(f); as.numeric(as.charact
 tryCatch(if (c(TRUE, FALSE)) "yes", error = function(e) conditionMessage(e))
 """)
 nb.md(r"""
-✍️ **1.5** Write `late_share(delay, threshold = 15)`: the share of delays **strictly above** `threshold`, among the delays that are **not missing**. It should:
+### Vectors do the looping
+
+In Python you might loop over a list to test each value. In R, as in NumPy, operations apply to **every element at once**: `x > 15` compares each entry and returns one `TRUE`/`FALSE` per entry. Most "for each value" questions become one line.
+
+With `x <- c(0, 20, NA, 16, 15)`:
+
+| You want | R | Result |
+|---|---|---|
+| test each entry | `x > 15` | `FALSE TRUE NA TRUE FALSE` |
+| which entries are missing | `is.na(x)` | `FALSE FALSE TRUE FALSE FALSE` |
+| keep the recorded ones | `x[!is.na(x)]` | `0 20 16 15` |
+| how many values | `length(x)` | `5` |
+| count the `TRUE`s | `sum(x > 15, na.rm = TRUE)` | `2` |
+| share of `TRUE`s | `mean(x > 15, na.rm = TRUE)` | `0.5` |
+| the type of the whole vector | `is.numeric(x)`, `class(x)` | `TRUE`, `"numeric"` |
+
+`sum()` and `mean()` treat `TRUE` as 1 and `FALSE` as 0, so `mean(condition)` is **the share of entries where the condition holds**.
+
+> 🧰 **How the code works:**
+> - A vector holds **one type**. Mix types and R silently converts everything to the most general one (number → text), so one call, `is.numeric(x)`, checks every entry at once.
+> - A lone `NA` is *logical*: `is.numeric(c(NA, NA))` is `FALSE`. A missing number is `NA_real_`.
+> - `if (cond) return(value)` leaves a function early, like in Python.
+> - Loops exist when you need them: `for (v in x) { ... }`, or `for (i in seq_along(x))` for the positions 1, 2, …, `length(x)`. Whole-vector code is shorter and faster, so it's the R habit.
+
+> ⚠️ `x[x > 15]` keeps an `NA` for every missing entry, because the condition is `NA` there. Drop the missing values first, or filter on `!is.na(x) & x > 15`.
+""")
+nb.code(r"""
+x <- c(0, 20, NA, 16, 15)
+x > 15
+x[x > 15]                    # the NA sneaks in
+x[!is.na(x)]
+sum(x > 15, na.rm = TRUE); mean(x > 15, na.rm = TRUE)
+is.numeric(x); class(x)
+for (v in x[1:2]) print(v * 2)  # a loop, for comparison
+""")
+nb.md(r"""
+🔮 **1.5** What is `class(c(1, "2", 3))`? Answer with a string, e.g. `"numeric"`.
+""")
+nb.learner("mixed-types", r"""
+predict("mixed-types", todo)
+""")
+nb.md(r"""
+🔮 **1.6** `numeric(0)` is a numeric vector with no values, what you get after filtering out everything. What is `mean(numeric(0))`: `NA`, `NaN`, `0` or `"error"`?
+""")
+nb.learner("empty-mean", r"""
+predict("empty-mean", todo)
+""")
+nb.code(r"""
+c(1, "2", 3); class(c(1, "2", 3))
+mean(numeric(0))
+""")
+nb.md(r"""
+✍️ **1.7** Write `late_share(delay, threshold = 15)`: the share of delays **strictly above** `threshold`, among the delays that are **not missing**. It should:
 - return `NA_real_` (a missing number) when there are no recorded delays
 - stop with an error when `delay` isn't numeric
+
+Every piece is in the table above; the comments in the stub give the order.
 
 > ⚠️ Text compares alphabetically in R: `"5" > "15"` is `TRUE`. That's why the type check matters.
 """)
 nb.learner("late-share", r"""
 late_share <- function(delay, threshold = 15) {
-  # your code here
+  # 1. stop unless delay is numeric
+  # 2. keep only the recorded (non-missing) delays
+  # 3. none left? return NA_real_ (why not just mean()? see 1.6)
+  # 4. the share above threshold
   todo()
 }
 
