@@ -202,8 +202,8 @@ modules:
                       matrices/arrays/apply (introduced in Module II where PCA needs them), purrr, CSV round trip]
         sections:
           - title: R in 20 minutes
-            concepts: [vectors and <-, 1-based and negative indexing, recycling, NA and na.rm, empty mean is NaN, factors (codes vs levels), lists, functions, stopifnot, if vs ifelse, copy-on-modify]
-            exercises: [recycle-result 🔮, index-from-one 🔮, factor-codes 🔮, if-length-two 🔮, late-share]
+            concepts: [vectors and <-, 1-based and negative indexing, recycling, NA and na.rm, factors (codes vs levels), lists, functions, stopifnot, if vs ifelse, copy-on-modify, vectorised comparisons instead of loops, mean/sum of a logical, one type per vector (coercion), is.numeric/class, NA vs NA_real_, empty mean is NaN, early return, for loops and seq_along]
+            exercises: [recycle-result 🔮, index-from-one 🔮, factor-codes 🔮, if-length-two 🔮, mixed-types 🔮, empty-mean 🔮, late-share]
           - title: dplyr is pandas you already know
             concepts: [pipe, bare column names, filter/select/mutate/arrange/group_by/summarise/count, n() vs sum(!is.na()), case_when order and NA, factor levels as ordered categories, left_join relationship= (validate=), composite keys, anti_join, ".data[[col]]"]
             exercises: [carrier-summary, delay-band, weather-join, unknown-dest ★, summary-by ★]

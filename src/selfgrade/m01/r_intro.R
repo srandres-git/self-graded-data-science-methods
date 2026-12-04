@@ -150,6 +150,18 @@ prediction("if-length-two", "error",
         "case_when(), the counterparts of np.where and np.select."),
   compare = function(got, want) is.character(got) && tolower(trimws(got)) == want)
 
+prediction("mixed-types", "character",
+  paste("A vector holds one type, so c() converts everything to the most general type it was given:",
+        "c(1, \"2\", 3) is c(\"1\", \"2\", \"3\"). No error, no warning. That's why one is.numeric(x) checks",
+        "every entry: if a single value were text, the whole vector would be text."),
+  compare = function(got, want) is.character(got) && tolower(trimws(gsub("\"", "", got))) == want)
+
+prediction("empty-mean", NaN,
+  paste("mean() divides the sum by the count: 0/0, which is NaN ('not a number'), not NA. Both print",
+        "differently and is.nan() tells them apart. A function that summarises possibly-empty data should",
+        "decide what 'no data' returns, e.g. NA_real_, instead of leaking NaN."),
+  compare = function(got, want) length(got) == 1 && is.numeric(got) && is.nan(got))
+
 prediction("zoom-boxplot", "lower",
   paste("ylim() (like scale_y_continuous(limits = ...)) REMOVES every value outside the limits before the",
         "box plot's statistics are computed: JFK loses its long right tail of big delays, and the median",
