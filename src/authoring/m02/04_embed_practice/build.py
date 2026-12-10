@@ -146,7 +146,7 @@ knn_preservation <- function(X, Y, k = 10) {
 check("knn-preservation", knn_preservation)
 """)
 nb.md(r"""
-✍️ **2.2** Write `distance_rank_cor(X, Y)`. `as.vector(dist(M))` lists all pairwise distances.
+✍️ **2.2** Write `distance_rank_cor(X, Y)`. `as.vector(dist(M))` lists all pairwise distances. `cor(a, b, method = "spearman")` gives Spearman's $\rho$.
 """)
 nb.learner("distance-rank-cor", r"""
 distance_rank_cor <- function(X, Y) {
@@ -329,7 +329,7 @@ nb.md(r"""
 ✍️ **6.1** Build `umap_prep`, a recipe **prepped on `train`** that:
 - keeps `id` and `diagnosis` as id columns (they come along but don't enter the map)
 - normalizes the 10 features
-- adds `step_umap()` with 2 components, `neighbors = 15` and `seed = c(1, 2)`
+- adds `step_umap()` on the predictors (selectors: Notebook 02, 2.3) with 2 components, `neighbors = 15` and `seed = c(1, 2)`
 """)
 nb.learner("umap-recipe", r"""
 umap_prep <- todo
