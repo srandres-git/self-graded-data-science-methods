@@ -182,7 +182,7 @@ Three counting functions look alike but answer different questions:
 
 **Named aggregation** keeps output columns explicit: `df.groupby("key").agg(new_name=("column", "function"), ...)`.
 
-> 🧰 **How the code works:** the group keys become the result's index (use `.reset_index()` or `as_index=False` to turn them back into columns). Rows whose key is missing are **dropped** by default. Pass `dropna=False` to keep them as their own group.
+> 🧰 **How the code works:** the group keys become the result's index (use `.reset_index()` or `as_index=False` to turn them back into columns). Rows whose key is missing are **dropped** by default. Pass `dropna=False` to keep them as their own group. `.sort_values("col", ascending=False)` sorts rows largest first (a Series needs no column name), and `.head(n)` keeps the first `n` rows.
 """)
 nb.code(r"""
 products_toy = toy_products()
