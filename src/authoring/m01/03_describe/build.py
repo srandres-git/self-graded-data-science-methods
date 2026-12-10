@@ -182,6 +182,8 @@ pd.DataFrame({
 """)
 nb.md(r"""
 ✍️ **2.2** Implement `quantile_linear(x, p)` with the interpolation rule above. Don't use `np.quantile` or `Series.quantile`. It should accept any 1-D sequence (unsorted, possibly with missing values, which it ignores) and $0\le p\le1$. The check compares it with pandas on edge cases: $n=1$, $p\in\{0,1\}$, ties, and an unsorted input.
+
+> 🧰 **How the code works:** work on a NumPy array (drop missing values, then `np.sort(...)`), so that `a[i]` means *position* `i`. On a Series, `s[i]` looks up the *label* `i`, and sorting or `dropna()` keep the old labels (Notebook 02). Use `s.iloc[i]` for a position.
 """)
 nb.learner("quantile-linear", r"""
 def quantile_linear(x: Sequence[float], p: float) -> float:
@@ -439,7 +441,7 @@ It compresses a distribution into five numbers, which makes it good for comparin
 
 A **violin plot** mirrors a KDE on both sides of an axis. It shows what a box hides, such as two peaks, at the cost of a bandwidth choice.
 
-> 🧰 **How the code works:** `ax.boxplot(groups, tick_labels=names, showfliers=False)` takes a **list of arrays**, one per group, and draws one box per array **in the order of the list**, at x positions 1, 2, 3, …. `tick_labels` names the boxes (before matplotlib 3.9 the argument was called `labels=`), and `showfliers=False` hides the individual points beyond the whiskers. To order the boxes, for example by median, sort the list before you pass it. `ax.violinplot(groups)` takes the same list, but has no `tick_labels`, so the cell below sets the tick labels with `ax.set_xticks`.
+> 🧰 **How the code works:** `ax.boxplot(groups, tick_labels=names, showfliers=False)` takes a **list of arrays**, one per group, and draws one box per array **in the order of the list**, at x positions 1, 2, 3, …. `tick_labels` names the boxes (before matplotlib 3.9 the argument was called `labels=`), and `showfliers=False` hides the individual points beyond the whiskers. To order the boxes, for example by median, sort the list before you pass it. `ax.violinplot(groups)` takes the same list, but has no `tick_labels`, so the cell below sets the tick labels with `ax.set_xticks`. Like `ax.hist`, `ax.boxplot` returns the pieces it drew (a dict), not the Axes: draw, label, then `return ax`.
 """)
 nb.code(r"""
 groups = order_table.dropna(subset=["items_value"]).assign(
