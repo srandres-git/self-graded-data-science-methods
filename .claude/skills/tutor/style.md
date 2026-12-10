@@ -15,6 +15,17 @@ The notebooks are a course in their own right: a reader who never saw the diplom
 - Describe the data you use: what a row is, units (BRL, days), codes (state abbreviations).
 - Name the source material in the header's "Based on" row (diploma, module, course notebook names, and a link to the source repository's root, never to a branch or a folder inside it). Never copy the course's code. Use different variable names and different questions; the ideas are the same.
 
+## No hidden prerequisites
+
+An exercise must be solvable from the text above it plus earlier notebooks. Hints and failure messages help the learner *apply* what was taught; they never *introduce* it.
+
+- **Hints combine, they don't introduce.** Every function, argument, convention or fact that a hint, a failure message or the reference solution relies on appears first in the markdown or a demo cell before the exercise, or in an earlier notebook (then add a pointer). If a hint would be the first place something appears, put it in a 🧰 line instead.
+- **The spec states everything the check enforces:** return type and element names, order and tie-breaking, which tail, seeds, what a plot must show (every tick, a colorbar), `ddof`.
+- **One name, one object.** If a term has two meanings in the notebook (loadings as eigenvector weights or as correlations), the exercise says which one, and the failure message uses the same words.
+- **Statistics terms are defined at first use in the course.** Before using one (p-value, null hypothesis, degrees of freedom, standard error), grep the earlier builders. If it was never defined, define it here.
+- **In R notebooks**, show an R idiom a Python user wouldn't guess before the exercise that needs it: replacement functions (`colnames(x) <-`), `NA` in conditions, factor-level order, recycling.
+- 🔮 predictions are the exception: they may probe a fact not yet given, as long as the reveal explains it.
+
 ## Section anatomy
 
 Each concept section has, in this order, using only the parts that help:
@@ -39,5 +50,11 @@ Each notebook also has at least one 🐞 debug exercise (code that runs but is w
 ## Accuracy
 
 - **Every claim about the real data is computed before it's written**: counts, shares, "most X are Y". Print the numbers, then write the sentence.
+- **Every other claim is tested too**, with a short check in a scratch script:
+  - formulas and identities, numerically on a random example (e.g. $\operatorname{trace}\Sigma = \sum_j \sigma_{jj} = \sum_j \lambda_j$)
+  - illustrative numbers ("a $\chi^2$ of 50 is extreme with 3 df")
+  - library behaviour, on the installed versions: defaults, return types, missing-value handling, sort stability, which category ends up at the bottom of an axis
+- **Try the plausible wrong answers.** For each exercise, run the one or two most natural mistakes against the check (default sort, Pearson for Spearman, `astype(str)`). Each must fail, with a message that names the mistake.
+- **Toy data is no easier than real data.** If the real data has a trap (ties, missing keys, a non-default index), put it in the toy data too, or make the real-data failure message diagnose it.
 - Every check's failure message diagnoses the likely mistake. Every success message has a one-line 💡 takeaway that generalizes the lesson.
 - English throughout. Plain, direct sentences.
