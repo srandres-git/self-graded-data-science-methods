@@ -87,6 +87,8 @@ nb.md(r"""
 - each component's **share** of the total variance, as points joined by a line
 - every component numbered on the x axis
 - a title
+
+> 🧰 **How the code works.** ggplot2 chooses its own axis ticks: for 10 components it labels only 2.5, 5, 7.5 and 10. `scale_x_continuous(breaks = ...)` sets the ticks yourself. `geom_line()` joins the points in x order.
 """)
 nb.learner("scree-plot", r"""
 plot_scree <- function(values) {
@@ -145,7 +147,7 @@ predict("sign-flip", todo)
 nb.md(r"""
 **tidymodels** is a family of packages for modeling with a shared grammar. Its preprocessing package, **recipes**, describes the steps first and runs them later:
 1. `recipe(formula, data)` declares the variables and their **roles**. In `~ .`, every column is a predictor; `update_role(col, new_role = "id")` takes a column out of the computations but keeps it in the output.
-2. `step_*()` functions add steps, which run in order.
+2. `step_*()` functions add steps, which run in order. A step's first arguments say which columns it works on: `all_predictors()` selects every predictor, and so leaves out id columns. `step_pca()`'s `num_comp` sets how many components it keeps.
 3. `prep()` **fits** the steps on the training data: the means and sds, the eigenvectors.
 4. `bake(prepped, new_data)` **applies** them: `new_data = NULL` returns the transformed training data.
 
@@ -199,8 +201,10 @@ The arrows' length is rescaled to fit, so only their directions and relative len
 
 ★ **3.1** Write `plot_biplot(pca, groups, arrow_scale = 4)`:
 - the PC1–PC2 scores, coloured by `groups`
-- one labelled arrow per variable, ending at its loadings times `arrow_scale`
+- one labelled arrow per variable, from the origin to its eigenvector weights (`pca$rotation`, not the correlations) times `arrow_scale`
 - `coord_equal()`
+
+> 🧰 **How the code works.** `geom_segment(aes(x = 0, y = 0, xend = ..., yend = ...), arrow = arrow())` draws arrows. Each `geom_*()` can take its own `data =`, so points and arrows can come from two data frames.
 """)
 nb.learner("biplot", r"""
 plot_biplot <- function(pca, groups, arrow_scale = 4) {
@@ -271,7 +275,7 @@ check("all-30", share_2_all, kaiser_all, q80_all)
 nb.md(r"""
 ★ **4.4** **How stable is "PC1 explains 54.8 %"?** The *bootstrap* answers by resampling: draw $n$ rows **with replacement**, redo the PCA, and repeat. The spread of the results estimates the uncertainty.
 
-Write `boot_pc1_share(X, B = 200, seed = 1)`, returning the PC1 share of each of `B` bootstrap samples.
+Write `boot_pc1_share(X, B = 200, seed = 1)`, returning the PC1 share of each of `B` bootstrap samples. Call `set.seed(seed)` once at the start, so the same seed gives the same samples. `sample(n, replace = TRUE)` draws $n$ row indices with replacement.
 """)
 nb.learner("bootstrap-pc1", r"""
 boot_pc1_share <- function(X, B = 200, seed = 1) {

@@ -168,7 +168,7 @@ exercise("biplot", "plot_biplot(pca, groups, arrow_scale = 4)", challenge = TRUE
     expect(!is.null(seg) && nrow(seg) == 10, "Draw one arrow per variable: geom_segment() from (0, 0), 10 rows.")
     want <- r$pca$rotation[, 1:2] * 3
     expect(isTRUE(all.equal(sort(seg$xend), sort(unname(want[, 1])), tolerance = 1e-6)),
-           "The arrows should end at the loadings times arrow_scale (I called it with arrow_scale = 3).")
+           "The arrows should end at the eigenvector weights (pca$rotation) times arrow_scale (I called it with arrow_scale = 3).")
     expect(any(c("GeomText", "GeomLabel", "GeomTextRepel", "GeomLabelRepel") %in% plot_geoms(p)),
            "Label the arrows with the variable names (geom_text()).")
     expect(.mapped(p, "colour") != "", "Colour the points by group (the diagnosis).")

@@ -215,8 +215,13 @@ def _(missing_profile):
            "Toy check: share_missing should be n_missing / number of rows.")
     real = missing_profile(load_olist("products"))
     want = _real()["profile_products"]
+    same_counts = (sorted(real.index) == sorted(want.index)
+                   and all(int(real.loc[c, "n_missing"]) == int(want.loc[c, "n_missing"]) for c in want.index))
+    expect(not same_counts or list(real.index) == list(want.index),
+           "Real data: the counts match, but the order differs. Ties must keep the original column order, and "
+           "pandas' default sort doesn't guarantee that: pass kind='stable' to sort_values.")
     expect(list(real.index) == list(want.index) and list(real["n_missing"].astype(int)) == list(want["n_missing"]),
-           "Toy data passes but `products` doesn't.")
+           "Toy data passes but `products` doesn't: check the counts and the sort order on the real table.")
     return ("isna() recognizes NaN, None, NaT and pd.NA alike. A profile is the first table to look at in any "
             "new dataset: it tells you which questions the data can answer at all.")
 

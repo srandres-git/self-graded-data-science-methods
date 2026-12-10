@@ -250,7 +250,7 @@ modules:
             concepts: [unsupervised learning, WDBC features, R linear algebra (%*%, t, crossprod, solve, eigen, sweep, scale)]
             exercises: []
           - title: Is there structure to compress?
-            concepts: [correlation matrix, det(R) as product of eigenvalues, Bartlett's sphericity test, partial correlations, KMO]
+            concepts: [correlation matrix, det(R) as product of eigenvalues, hypothesis test (statistic, null hypothesis, p-value as upper tail), Bartlett's sphericity test, partial correlations, KMO]
             exercises: [det-identity 🔮, det-r, bartlett ★, kmo ★]
           - title: Variance maximization
             concepts: [Lagrange multipliers, Sigma a = lambda a, variance = eigenvalue, orthogonal A, trace = sum of eigenvalues, sign indeterminacy, power iteration]

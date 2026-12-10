@@ -1,7 +1,7 @@
 ---
 name: tutor
 description: Write, extend, review or quiz the self-graded data science methods course (notebooks/ + src/). Use when new diploma course material should be integrated into the notebooks, when a notebook needs to be written or revised, when the learner wants their solved notebook reviewed, or when they want to be quizzed.
-argument-hint: integrate [course files] | build <mXX/NN> | review <mXX/NN> | quiz [topic]
+argument-hint: integrate [course files] | build <mXX/NN> | audit <mXX/NN | all> | review <mXX/NN> | quiz [topic]
 ---
 
 # Tutor: the self-graded course
@@ -39,12 +39,19 @@ Arguments: `$ARGUMENTS`. The first word picks the mode. With no arguments, ask w
    - **new module folder**, when the material starts the next syllabus module
 4. **Show the plan to the user and wait for approval.** Use a table: concept → decision → notebook/section → new exercise ids. Say what you'd leave out and why.
 5. **Create the branch** (see Change workflow), then **write** following format.md. Never rename an existing learner key. Check whether the environment needs new libraries; if it does, add them to `pyproject.toml` (Python) or `src/selfgrade/R/packages.txt` (R), and note it in the README changelog.
-6. **Verify:** `python src/authoring/verify.py <ids>` must end with **ALL OK**. Compute every real-data claim before writing it.
-7. **Update** `curriculum.yaml` (sections, concepts, the module's sources and `integrated_through`), the module README's notebook table, and the README changelog. Then tell the user to run `python -m selfgrade update`.
+6. **Audit:** run mode `audit` on the new or changed notebooks, and fix what it finds.
+7. **Verify:** `python src/authoring/verify.py <ids>` must end with **ALL OK**, and its ⚠️ hidden-prerequisite warnings must be resolved or judged intended (style.md, "No hidden prerequisites"). Test every claim before writing it (style.md, "Accuracy").
+8. **Update** `curriculum.yaml` (sections, concepts, the module's sources and `integrated_through`), the module README's notebook table, and the README changelog. Then tell the user to run `python -m selfgrade update`.
 
 ## Mode `build <mXX/NN>`: write or revise one notebook
 
-Same as steps 4–7 of `integrate`, for one notebook: propose, get approval, then work on a branch. When revising, keep learner keys stable. Changing a stub is fine: `update` shows the learner a ⚠️ note.
+Same as steps 4–8 of `integrate`, for one notebook: propose, get approval, then work on a branch. When revising, keep learner keys stable. Changing a stub is fine: `update` shows the learner a ⚠️ note.
+
+## Mode `audit <mXX/NN | all>`: a cold read for gaps and errors
+
+1. For each notebook, a reviewer that hasn't seen the solution (a fresh subagent works best) reads the notebook's text, then its hints, failure messages and reference. It lists every fact those rely on that the text before the exercise doesn't give (style.md, "No hidden prerequisites"). It also tests formulas, numbers and library claims (style.md, "Accuracy"). Start from verify's hidden-prerequisite warnings.
+2. Use the progress log as evidence: the same failure message repeated, or every hint used, points to a gap.
+3. Check each finding yourself before proposing it. Report a table: item → gap → blocking or friction → fix. Then follow the Change workflow.
 
 ## Mode `review <mXX/NN>`: feedback on the learner's work
 
@@ -69,6 +76,7 @@ Draw from `workspace/progress.md` (shaky concepts first), or from `topic`. Ask *
 - **Organize by topic, not by course upload.** Earlier lessons become tools for later ones, not repeated drills.
 - **Self-contained:** a reader who never saw the course can learn from the notebook alone (style.md).
 - **Every check teaches:** failure messages diagnose the mistake, and success messages carry a 💡 takeaway.
+- **No hidden prerequisites, no untested claims:** hints apply what the text taught; every formula, number and library claim is run before it's written (style.md).
 - **Original work:** the same ideas as the course, with different code, variable names and questions. Credit the source in each notebook's header.
 - **Approved changes only, on a branch:** nothing is applied to the repository without the user's approval, and nothing is committed directly to `main` (see Change workflow).
 - **Learner work is sacred:** never edit `workspace/` except through `python -m selfgrade update` / `reset`, or when the learner asks.

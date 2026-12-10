@@ -119,6 +119,8 @@ The customers file has 23,995 four-character prefixes, all in São Paulo state. 
 - keep missing values missing
 - keep the input's index
 - not modify its input
+
+> 🧰 **How the code works:** `s.astype("string")` turns numbers or text into pandas' text dtype and keeps missing values as `<NA>`. `.astype(str)` would turn them into the text `"nan"` or `"None"`. A text Series has a `.str` accessor that applies Python's string methods to each element (`.str.len()`, `.str.strip()`, …); missing values stay missing.
 """)
 nb.learner("normalize-zip", r"""
 def normalize_zip(s: pd.Series) -> pd.Series:
@@ -133,6 +135,8 @@ nb.md(r"""
 ✍️ **1.3** How many customers can actually be placed on a map? Load the set of prefixes in `geolocation`, reading only that column, as text. Then compute:
 - `n_matched_as_text`: customers whose prefix, **as loaded**, appears in geolocation
 - `n_unmatched_after_fix`: customers whose **normalized** prefix still doesn't appear
+
+> 🧰 **How the code works:** `a.isin(values)` returns a boolean Series: `True` where the value of `a` is among `values` (a list, set or Series). `~` negates a boolean Series, and `.sum()` counts its `True` values.
 """)
 nb.learner("zip-coverage", r"""
 n_matched_as_text = ...
@@ -166,7 +170,7 @@ A **key** is a set of columns whose values identify exactly one row. A valid key
 
 When one column isn't enough, a **composite key** combines several: `(order_id, order_item_id)` identifies one item line, since `order_item_id` numbers the items 1, 2, 3, … within each order. A **foreign key** is a column that points to another table's key. `items.order_id` refers to `orders.order_id`, and that link is what joins use.
 
-> 🧰 **How the code works:** `s.is_unique` says whether a Series has no repeats. `df.duplicated(subset=cols)` marks every row whose combination of `cols` already appeared *above* it, so its `.sum()` counts the extra rows. `s.nunique()` counts distinct non-missing values.
+> 🧰 **How the code works:** `s.is_unique` says whether a Series has no repeats. `df.duplicated(subset=cols)` marks every row whose combination of `cols` already appeared *above* it, so its `.sum()` counts the extra rows. `s.nunique()` counts distinct non-missing values. `df[cols].isna()` marks missing cells, and `.any().any()` asks whether there is at least one (the first `.any()` works per column). `duplicated` treats missing values as equal to each other, so it can't check rule 1 for you.
 
 Two toy tables, small enough to check by eye:
 """)
@@ -297,7 +301,7 @@ except pd.errors.MergeError as e:
     print("validate caught it →", e)
 """)
 nb.md(r"""
-**Anti-joins.** An *anti-join* keeps the rows of $L$ that have **no** match in $R$. A *semi-join* keeps the rows of $L$ that **do** have one, without adding any of $R$'s columns. pandas has no dedicated function for either, but a left join with `indicator=True` does both: filter on `_merge`. For a single key column, `L[~L[key].isin(R[key])]` is a quick alternative.
+**Anti-joins.** An *anti-join* keeps the rows of $L$ that have **no** match in $R$. A *semi-join* keeps the rows of $L$ that **do** have one, without adding any of $R$'s columns. pandas has no dedicated function for either, but a left join with `indicator=True` gives you either one: keep `_merge == "left_only"` for the anti-join, or `"both"` for the semi-join. A left join never produces `right_only` (only `how="outer"` does), so to find the unmatched rows of the *other* table, put that table on the left. For a single key column, `L[~L[key].isin(R[key])]` is a quick alternative.
 
 ✍️ **3.3** Using `indicator=True`, build:
 - `orphan_items`: rows of `items_toy` whose order is missing from `orders_toy`
@@ -323,11 +327,13 @@ check("orders-without-items", n_orders_without_items, status_counts)
 nb.md(r"""
 **Aggregate, then join.** To combine two tables that are both "many" with respect to the key (items and payments, both many per order), first collapse each one to the key's level with `groupby(key).agg(...)`. That gives one row per order on each side. The join is then one-to-one, and you can `validate` it.
 
+> 🧰 **How the code works:** `df.groupby("order_id")["price"].sum()` returns one value per order, indexed by `order_id`. To get several named columns at once, use *named aggregation*: `df.groupby("order_id").agg(total=("price", "sum"), n_rows=("price", "size"))`. Each argument is `new_name=(column, function)`, and `"size"` counts rows. The group keys become the index: `.reset_index()` turns them back into a column (merge's `on=` also accepts an index level name).
+
 ★ **3.5** The correct way to compare what was bought with what was paid. Write `order_totals(items, payments)`, returning **one row per order that appears in either table**, with:
 - `items_total` = sum of `price + freight_value`
 - `paid_total` = sum of `payment_value`
 
-Fill missing totals with 0. Then compute `share_mismatch`: the share of orders where the two totals differ by more than 1 BRL.
+Fill missing totals with 0. Then compute `share_mismatch`: the share (a number between 0 and 1) of orders where the two totals differ by more than 1 BRL. `mask.mean()` of a boolean Series is the share of `True` values, because `True` counts as 1.
 """)
 nb.learner("order-totals", r"""
 def order_totals(items: pd.DataFrame, payments: pd.DataFrame) -> pd.DataFrame:

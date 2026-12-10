@@ -134,14 +134,14 @@ Before deciding anything, measure. A **missingness profile** gives the count and
   Only unknown values are candidates for imputation. Imputing a structural gap invents an event.
 - **Co-missingness.** Columns that go missing *together* usually share a single cause, such as a form that was never filled in or a system that didn't send a block of fields.
 
-Let $R_{ij}=1$ if the value of variable $j$ for row $i$ is missing, and $0$ otherwise. This **missingness indicator** matrix $R$ is just `df.isna()`. Its column means are the shares missing, and a picture of it shows the patterns:
+Let $R_{ij}=1$ if the value of variable $j$ for row $i$ is missing, and $0$ otherwise. This **missingness indicator** matrix $R$ is just `df.isna()`. Its column means are the shares missing. Reducing along rows with `axis=1` describes each row instead: `R.sum(axis=1)` counts its gaps, `R.any(axis=1)` says whether it has at least one, and `R.all(axis=1)` whether all its values are missing. A picture of $R$ shows the patterns:
 """)
 nb.code(r"""
 toy = toy_gaps()
 display(toy, toy.dtypes.to_frame("dtype"))
 """)
 nb.md(r"""
-✍️ **2.1** Write `missing_profile(df)`. It returns a DataFrame indexed by column name, with columns `n_missing` and `share_missing`, sorted by `n_missing` from most to fewest. Ties keep the original column order.
+✍️ **2.1** Write `missing_profile(df)`. It returns a DataFrame indexed by column name, with columns `n_missing` and `share_missing`, sorted by `n_missing` from most to fewest. Ties keep the original column order. pandas' default sort doesn't guarantee that, so pass `kind="stable"` to `sort_values`.
 """)
 nb.learner("missing-profile", r"""
 def missing_profile(df: pd.DataFrame) -> pd.DataFrame:

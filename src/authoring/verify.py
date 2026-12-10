@@ -10,6 +10,8 @@ For each notebook:
      every registered id is used in the notebook;
   3. run reference.py: every exercise must be checked and accepted;
   4. smoke-run the blank notebook top to bottom (with reference functions injected): 0 unexpected errors.
+It also prints ⚠️ hidden-prerequisite warnings (prereqs.py): names that hints or failure messages use but
+that nothing before the exercise shows. They never fail the run; judge each one (style.md).
 """
 from __future__ import annotations
 
@@ -29,6 +31,7 @@ os.environ.update(SELFGRADE_NO_LOG="1", SELFGRADE_NO_GUARD="1", MPLBACKEND="Agg"
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from build import build_one, builder_dirs  # noqa: E402
+from prereqs import format_warnings, warnings_for  # noqa: E402
 
 ID_RE = re.compile(r"""\b(check|predict|hint)\(\s*["']([^"']+)["']""")
 
@@ -40,6 +43,8 @@ def ids_used(nb: dict) -> set[str]:
 def verify(d: Path) -> list[str]:
     out = build_one(d)
     nb = json.loads(out.read_text(encoding="utf-8"))
+    for line in format_warnings(warnings_for(out.resolve())):
+        print(line)
     if nb["metadata"]["selfgrade"].get("language") == "R":
         return verify_r(d, out, nb)
     problems = []

@@ -103,6 +103,8 @@ $$p_{j\mid i} = \frac{\exp\!\left(-\lVert x_i - x_j\rVert^2 / 2\sigma_i^2\right)
 - $\sigma_i$ is a **bandwidth**, as in the KDE: how far $i$ looks. Section 2 tunes one per point.
 
 > 🧰 **How the code works.** `exp(-800)` is 0 in floating point, so with large distances every weight can **underflow** to 0, and 0/0 gives `NaN`. Subtracting the smallest distance first fixes it: $e^{-(d_j - m)} / \sum_k e^{-(d_k - m)} = e^{-d_j}/\sum_k e^{-d_k}$, because the factor $e^{m}$ cancels. Same probabilities, no underflow.
+>
+> 🧰 `diag(M)` reads a matrix's diagonal, and `diag(M) <- 0` overwrites it.
 
 ✍️ **1.1** Write `cond_probs(d2, sigma)`: given the squared distances `d2` from point $i$ to every **other** point, return $p_{j\mid i}$. Check by hand: with `d2 = c(1, 4, 9)` and $\sigma = \sqrt{0.5}$, the weights are $e^{-1}, e^{-4}, e^{-9}$.
 """)
@@ -442,7 +444,7 @@ $$C = \sum_{i<j} \Big[\underbrace{w_{ij} \log \frac{w_{ij}}{v_{ij}}}_{\text{attr
 - The second term is new: it's large when non-neighbors ($w \approx 0$) sit close on the map ($v \approx 1$). t-SNE gets its repulsion only indirectly, through normalizing $Q$.
 - Each pair's term stands alone, so UMAP can **sample** a few non-neighbor pairs per step (*negative sampling*) instead of visiting all $n^2$. That's most of its speed.
 
-★ **5.4** Write `fit_ab(min_dist, spread = 1)`: fit $a$ and $b$ by least squares to the target curve, which is 1 for $d <$ `min_dist` and $e^{-(d - \text{min\_dist})/\text{spread}}$ beyond, on 300 points from 0 to 3 × `spread`. Use `optim()`. The check compares your values with `uwot`'s.
+★ **5.4** Write `fit_ab(min_dist, spread = 1)`: fit $a$ and $b$ by least squares to the target curve, which is 1 for $d <$ `min_dist` and $e^{-(d - \text{min\_dist})/\text{spread}}$ beyond, on 300 points from 0 to 3 × `spread`. Use `optim()`. Return a named vector, `c(a = ..., b = ...)`. The check compares your values with `uwot`'s.
 """)
 nb.learner("min-dist-curve", r"""
 fit_ab <- function(min_dist, spread = 1) {
