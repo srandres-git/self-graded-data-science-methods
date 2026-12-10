@@ -226,8 +226,19 @@ modules:
         received: 2026-11-28
         integrated: [ComponentesPrincipales.pdf, IntroduccionTidymodels.pdf (recipes only), WDBC2026_1_1.R,
                      MetodosEstadísticosMatemáticosCienciaDatos.pdf (PCA part)]
-        pending: [clustering (k-means, DBSCAN, Gaussian mixtures, hierarchical), t-SNE, UMAP: slides only so far]
-    data: Breast Cancer Wisconsin (Diagnostic), UCI ML Repository, CC BY 4.0 (doi 10.24432/C5DW2B); load_wdbc() in R
+      - name: Module II course materials, PCA extras (Google Classroom)
+        files: [PalmerPenguinsPCAmixed.R, starbucks_pca.R, starbucks1.csv, starbucks_limpio.csv]
+        received: 2026-12-05
+        integrated: []
+        pending: ["PCA of mixed data (PCAmix / FAMD) and kNN imputation, for m02/02: deferred by the learner on 2026-12-08"]
+      - name: Module II course materials, t-SNE and UMAP (Google Classroom)
+        files: [t_SNE.pdf, UMAP.pdf, WDBC2026_2.R, WDBC2026_3.R]
+        received: 2026-12-07
+        integrated: [t_SNE.pdf, UMAP.pdf, WDBC2026_2.R, WDBC2026_3.R]
+    pending: ["clustering (k-means, DBSCAN, Gaussian mixtures, hierarchical): slides only so far"]
+    data: >-
+      Breast Cancer Wisconsin (Diagnostic), UCI ML Repository, CC BY 4.0 (doi 10.24432/C5DW2B), load_wdbc();
+      Optical Recognition of Handwritten Digits, UCI ML Repository, CC BY 4.0 (doi 10.24432/C50P49), load_digits()
     notebooks:
       - id: m02/01
         file: 01_principal-components-from-scratch.ipynb
@@ -273,3 +284,63 @@ modules:
           - title: "Mini-project: what PCA sees in the diagnoses"
             concepts: [orienting components, unsupervised separation, Mahalanobis distance via components, chi-squared cutoff and heavy tails, 30 vs 10 features, bootstrap uncertainty of eigenvalues]
             exercises: [separation, unusual-patients ★, all-30 ★, bootstrap-pc1 ★, wdbc-report 💬]
+
+      - id: m02/03
+        file: 03_neighbor-embeddings-from-scratch.ipynb
+        title: Neighbor embeddings from scratch
+        language: R
+        sources: [t_SNE.pdf (SNE and t-SNE, perplexity, KL, Student-t, algorithm), UMAP.pdf (graph construction, n_neighbors, min_dist, UMAP vs t-SNE),
+                  "van der Maaten & Hinton (2008)", "McInnes, Healy & Melville (2018)"]
+        not_covered: [fuzzy simplicial sets and topology (intuition only), Barnes-Hut trees (one line), negative sampling details]
+        sections:
+          - title: Why go beyond PCA
+            concepts: [manifold, a linear projection can't unroll, the neighbor-embedding recipe (weights, map, cost)]
+            exercises: [roll-pca 🔮]
+          - title: From distances to neighbor probabilities
+            concepts: [Gaussian kernel, conditional probability p(j|i), underflow and the min-shift, zero diagonal]
+            exercises: [cond-probs, debug-diagonal 🐞]
+          - title: "Perplexity: an effective number of neighbors"
+            concepts: [surprise in bits, entropy, perplexity 2^H, base invariance, bisection, per-point sigma, density adaptation]
+            exercises: [uniform-perplexity 🔮, perplexity, bisect, find-sigma, dense-sigma 🔮]
+          - title: One symmetric P
+            concepts: ["joint probabilities (p(j|i) + p(i|j)) / 2n", "outliers keep at least 1/(2n)"]
+            exercises: [joint-p]
+          - title: "The map: Student-t, KL and gradient descent"
+            concepts: [KL divergence as extra surprise, asymmetry, "crowding problem (shell volume, k^(1/d))", Student-t (Cauchy) kernel, Q normalized over all pairs, gradient as springs, numerical gradient check, momentum, early exaggeration]
+            exercises: [kl-asymmetry 🔮, kl, shell-volume 🔮, knn-ratio ★, q-matrix, tsne-grad]
+          - title: "UMAP: the same skeleton, three changes"
+            concepts: [kNN graph, local radius rho, sigma from log2 k, fuzzy union a + b - ab, "1 / (1 + a d^2b) and min_dist", "cross-entropy (attraction + repulsion)", negative sampling, spectral initialization, transform of new points]
+            exercises: [umap-weights ★, union-value 🔮, fuzzy-union, min-dist-curve ★]
+          - title: "Mini-project: where are the patients sparse?"
+            concepts: [sigma as local density, malignant patients are sparser, KL of t-SNE vs PCA]
+            exercises: [sigma-by-diagnosis, sparse-meaning 💬, wdbc-tiny-tsne ★]
+
+      - id: m02/04
+        file: 04_neighbor-embeddings-in-practice.ipynb
+        title: Neighbor embeddings in practice
+        language: R
+        sources: [WDBC2026_2.R (tsne, Rtsne, perplexity and eta grids), WDBC2026_3.R (uwot, step_umap, n_neighbors and min_dist grids), t_SNE.pdf and UMAP.pdf (reading the maps),
+                  "Wattenberg, Viégas & Johnson (2016)", "Kobak & Linderman (2021)"]
+        not_covered: [tsne package (table row only, too slow), 3-D maps with plotly (one line), gganimate, scattermore, ggpubr ellipses (as a warning), choosing parameters by eye]
+        sections:
+          - title: One interface, many tools
+            concepts: [Rtsne / uwot / step_umap / tsne defaults, one wrapper with a fixed output shape, parameter grid in long format, do.call]
+            exercises: [embed-2d, embedding-grid]
+          - title: Judging a map with numbers
+            concepts: [k-nearest-neighbor preservation, Spearman correlation of pairwise distances, label readability (kNN vote)]
+            exercises: [knn-preservation, distance-rank-cor]
+          - title: The unscaled grid
+            concepts: [scaling before embeddings, Rtsne normalize is not standardization, uwot scale = FALSE]
+            exercises: [debug-unscaled 🐞]
+          - title: Parameters and convergence
+            concepts: ["perplexity limit (n - 1 >= 3 perplexity)", min_dist packing, "min_dist <= spread", itercosts and early exaggeration, convergence vs learning rate, seed stability, a scored perplexity sweep]
+            exercises: [perplexity-limit 🔮, min-dist-spread 🔮, converged, seed-stability ★, perplexity-sweep ★]
+          - title: Reading maps without fooling yourself
+            concepts: [cluster sizes are meaningless, gaps are unreliable, noise clumps at low perplexity, axes are meaningless, no ellipses on embeddings]
+            exercises: [equal-sizes 🔮, noise-clusters 🔮, what-you-can-claim 💬]
+          - title: New observations
+            concepts: [t-SNE has no transform, UMAP model and step_umap prep/bake on training data, supervised UMAP and leakage]
+            exercises: [umap-recipe, supervised-leak ★]
+          - title: "Mini-project: when does a nonlinear map pay off?"
+            concepts: [same units means don't standardize (zero-variance pixels), PCA vs t-SNE vs UMAP on WDBC and digits, between-cluster distances (centroid rank correlation)]
+            exercises: [method-table, when-nonlinear 💬, centroid-cor ★]

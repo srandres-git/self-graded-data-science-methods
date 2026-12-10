@@ -135,6 +135,7 @@ With [Claude Code](https://claude.com/claude-code), the `/tutor` skill in this r
 
 ## Changelog
 
+- **2026-12 · Module II: t-SNE and UMAP (m02/03, m02/04).** Two new R notebooks: neighbor embeddings built from scratch, then used in practice with Rtsne, uwot and recipes' step_umap. New R packages (Rtsne, uwot, embed, FNN) and a second dataset, handwritten digits (`load_digits()`, downloaded on first use): run `python -m selfgrade setup-r`, then `python -m selfgrade update`. m02/02's closing pointer now leads to m02/03.
 - **2026-11 · v0.1:** Module I (7 notebooks), the `selfgrade` package, `update`/`reset`/`fetch-data`.
 - **2026-11 · Module II begins: PCA (m02/01, m02/02), in R.** New R packages (psych, recipes, FactoMineR) and an updated R loader: run `python -m selfgrade setup-r` again, then `python -m selfgrade update`. The breast cancer data downloads automatically the first time.
 - **2026-11 · R notebooks + m01/08:** the course can now have notebooks in R, graded like the Python ones. New notebook **m01/08 · R for Python users**. New commands `python -m selfgrade setup-r` (run it once: it installs the R packages and the "R" kernel) and `python -m selfgrade doctor`. Then run `python -m selfgrade update`.

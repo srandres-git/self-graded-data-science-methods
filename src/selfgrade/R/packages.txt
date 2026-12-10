@@ -9,3 +9,7 @@ nycflights13  # m01/08: NYC flights 2013
 psych         # m02/01: checking KMO and Bartlett's test by hand
 recipes       # m02/02: tidymodels preprocessing (step_normalize, step_pca)
 FactoMineR    # m02/02: PCA as French statisticians do it
+Rtsne         # m02/04: t-SNE (Barnes-Hut, C++)
+uwot          # m02/03-04: UMAP
+embed         # m02/04: step_umap() for recipes
+FNN           # m02/04: fast nearest-neighbour search
