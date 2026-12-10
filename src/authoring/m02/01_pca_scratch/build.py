@@ -68,7 +68,7 @@ nb.md(r"""
 | `A.T` | `t(A)` | |
 | `A.T @ A` | `crossprod(A)` | faster and more precise |
 | `np.linalg.inv(A)`, `np.linalg.det(A)` | `solve(A)`, `det(A)` | `solve(A, b)` solves $Ax = b$ |
-| `np.linalg.eigh(S)` | `eigen(S, symmetric = TRUE)` | R sorts the eigenvalues in **decreasing** order; NumPy's `eigh` in increasing |
+| `np.linalg.eigh(S)` | `eigen(S, symmetric = TRUE)` | returns a list: `$values`, sorted in **decreasing** order (NumPy's `eigh`: increasing), and `$vectors`, the unit-length eigenvectors as **columns** |
 | `np.diag(A)` | `diag(A)` | `diag(3)` is the 3 × 3 identity |
 | `(X - X.mean(0)) / X.std(0, ddof=1)` | `scale(X)` | standardizes each column |
 | `X / v` (by column) | `sweep(X, 2, v, "/")` | `2` means "columns"; `1` would be rows |
@@ -109,11 +109,15 @@ check("det-r", det_r, n_strong)
 nb.md(r"""
 Two classic tests make "structure" a number.
 
-**Bartlett's test of sphericity** tests the null hypothesis $R = I$, "the variables are uncorrelated", with
+**Bartlett's test of sphericity** asks whether $R = I$, "the variables are uncorrelated", with the statistic
 
 $$\chi^2 = -\left(n - 1 - \frac{2p + 5}{6}\right)\ln \det R,$$
 
-where $n$ is the number of rows and $p$ the number of variables. Under the null hypothesis it follows a chi-squared distribution with $p(p-1)/2$ degrees of freedom, one per distinct correlation. Intuition: $\ln \det R$ is 0 when $R = I$, and very negative when the variables are dependent, so the statistic grows with the strength of the correlations, and with $n$.
+where $n$ is the number of rows and $p$ the number of variables. Intuition: $\ln \det R$ is 0 when $R = I$, and very negative when the variables are dependent, so the statistic grows with the strength of the correlations, and with $n$.
+
+A *hypothesis test* reduces the data to one number, the **test statistic**, whose distribution is known if the *null hypothesis* $H_0$ is true. Here $H_0$ is $R = I$, and that distribution is a *chi-squared* ($\chi^2$) with $p(p-1)/2$ *degrees of freedom* (df), one per distinct correlation; df is its only parameter. Under $H_0$ the statistic averages df, so a $\chi^2$ of 50 is extreme with 3 df, but with 105 df it's below average and no evidence at all. The **p-value** is the probability, under $H_0$, of a statistic at least as large as the one observed: the area to its *right*, because large values are evidence against $R = I$. A small p-value (say below 0.05) means "correlations this strong would be very unlikely if the variables were uncorrelated", so we reject $H_0$.
+
+> 🧰 `pchisq(q, df)` gives the area to the **left** of `q`; `pchisq(q, df, lower.tail = FALSE)` gives the area to the right, and stays accurate even when it's tiny.
 
 **The Kaiser–Meyer–Olkin measure** (KMO) asks whether the correlations come from *shared* structure. It compares each correlation $r_{ij}$ with the **partial correlation** $q_{ij}$: the correlation between variables $i$ and $j$ after removing what the other variables explain. With $P = R^{-1}$, $q_{ij} = -p_{ij}/\sqrt{p_{ii}\,p_{jj}}$, and
 
@@ -160,7 +164,7 @@ So $a$ must be an **eigenvector** of $\Sigma$, with eigenvalue $\lambda$. Multip
 The second component maximizes the remaining variance among directions uncorrelated with PC1. The same argument gives the eigenvector of the second-largest eigenvalue, orthogonal to the first, and so on. Collect the eigenvectors as the columns of $A$, and the eigenvalues in the diagonal matrix $\Lambda$:
 - $A^\top A = I$: $A$ is orthogonal, so the components are a **rotation** of the original axes
 - $V(Z) = A^\top \Sigma A = \Lambda$: the components are uncorrelated, with variances $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p$
-- $\operatorname{trace}\Sigma = \sum_j \sigma_{jj}^2 = \sum_j \lambda_j$: the total variance is **redistributed**, not changed. Component $j$ explains the share $\lambda_j / \sum_k \lambda_k$ of it.
+- $\operatorname{trace}\Sigma = \sum_j \sigma_{jj} = \sum_j \lambda_j$: the total variance is **redistributed**, not changed. Component $j$ explains the share $\lambda_j / \sum_k \lambda_k$ of it.
 
 With data, $\Sigma$ is unknown: we use the sample covariance matrix $S$, or the correlation matrix $R$ (section 3).
 
@@ -285,6 +289,8 @@ nb.md(r"""
 ✍️ **4.2** Write `pc_scores(X, pca, q = ncol(X))`. It returns the first `q` scores, with columns named `PC1`, `PC2`, …
 - Standardize `X` with the **stored** `pca$center` and `pca$scale`, so the function also scores *new* observations correctly.
 - If `pca$scale` is `FALSE`, only center.
+
+> 🧰 `paste0("PC", 1:3)` pastes element-wise (recycling `"PC"`): `"PC1" "PC2" "PC3"`. `colnames(Z) <- names` sets a matrix's column names; R's `f(x) <- value` form assigns a new value to that part of `x`. `isFALSE(x)` is `TRUE` only for a single `FALSE`, so `if (isFALSE(pca$scale))` is safe even when `scale` holds 10 numbers.
 """)
 nb.learner("scores", r"""
 pc_scores <- function(X, pca, q = ncol(as.matrix(X))) {
