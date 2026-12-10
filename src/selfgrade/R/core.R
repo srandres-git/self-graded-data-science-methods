@@ -31,7 +31,7 @@ sg_init <- function(root) {
 
 # Names the loader (selfgrade::start) puts on the learner's search path, besides the grader's own.
 sg_public <- function() {
-  c("check", "hint", "predict", "progress", "todo", "verify_reference", "load_wdbc")
+  c("check", "hint", "predict", "progress", "todo", "verify_reference", "load_wdbc", "load_digits")
 }
 
 sg_workspace <- function() {

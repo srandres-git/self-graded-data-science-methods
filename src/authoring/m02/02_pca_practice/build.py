@@ -308,5 +308,5 @@ nb.code(r"""
 progress()
 """)
 nb.md(r"""
-**Next:** the rest of Module II, clustering: k-means, hierarchical methods, DBSCAN and Gaussian mixtures, and how their groups compare with the diagnoses. If you use Claude Code with this repository, `/tutor review m02/02` gives you feedback.
+**Next:** PCA is a linear map. Notebook 03 builds the nonlinear *neighbor embeddings*, t-SNE and UMAP, from scratch. If you use Claude Code with this repository, `/tutor review m02/02` gives you feedback.
 """)
