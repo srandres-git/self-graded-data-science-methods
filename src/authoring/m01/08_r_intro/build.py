@@ -206,6 +206,10 @@ dplyr gives each operation its own verb. The pipe `|>` passes the table on its l
 | `pd.melt` | `pivot_longer()` |
 
 A *tibble* is dplyr's data frame: the same thing, but it prints only the first rows and shows each column's type.
+
+> 🧰 **How the code works:**
+> - `case_when()` tries the conditions in order, and the first `TRUE` wins. A condition that is `NA` (any comparison with a missing value) counts as not `TRUE`, so a missing value falls through to `.default` unless an earlier `is.na(x) ~ ...` catches it.
+> - `by = c("a", "b")` joins on a key of two columns. When the key has a different name in each table, use `by = c("name_in_x" = "name_in_y")`.
 """)
 nb.code(r"""
 flights |>
@@ -339,6 +343,8 @@ In matplotlib you give drawing commands one by one. In ggplot2 you **describe** 
 | `ax.set_ylim(a, b)` | `coord_cartesian(ylim = c(a, b))` (see 3.2) |
 | `ax.set_title(...)`, `ax.set_xlabel(...)` | `labs(title = ..., x = ...)` |
 | `ax.imshow(...)` heatmap | `geom_tile()` + `scale_fill_viridis_c()` |
+
+> 🧰 **How the code works:** a categorical axis is drawn in the order of the **factor levels** (alphabetical for text), not in the order of the rows, so sorting the table doesn't sort the bars. `reorder(f, x)` returns `f` as a factor whose levels are sorted by `x`, increasing. On a `y` axis the first level sits at the bottom.
 """)
 nb.md(r"""
 🐞 **3.1** A colleague wants steelblue bars of each carrier's late share. Run their code: the bars aren't blue, and there's a legend that says "steelblue".
