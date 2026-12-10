@@ -425,6 +425,8 @@ nb.md(r"""
 nb.answer("debug-mutation")
 nb.md(r"""
 ✍️ **7.3** Write `data_fingerprint(path, n=12)`, which returns the first `n` hexadecimal characters of the file's SHA-256 digest. Read the file in binary mode, in blocks, so it also works on files larger than memory.
+
+> 🧰 **How the code works:** `h = hashlib.sha256()` creates an empty hasher. `h.update(chunk)` feeds it bytes, once per block, and gives the same digest as hashing the whole file at once. `h.hexdigest()` returns the 64-character hex string. On a file opened with `open(path, "rb")`, `f.read(k)` returns up to `k` bytes, and `b""` at the end of the file.
 """)
 nb.learner("data-fingerprint", r"""
 def data_fingerprint(path, n: int = 12) -> str:
